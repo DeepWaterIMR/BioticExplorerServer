@@ -1,3 +1,17 @@
+# BioticExplorerServer 0.8.15
+
+*2026-11-28*
+
+- `bioticToDatabase()` stores a mission that belongs to no cruise series with a missing
+  `cruiseseriescode` (`NULL` in DuckDB). Earlier builds stored the string `"NA"`, which
+  `is.na()` and SQL `IS NULL` do not catch. Duplicate series codes within a mission are also
+  dropped.
+- `numberofreads` in `ageall` now counts the readings of one fish, keyed on `missiontype`,
+  `startyear`, `platform`, `missionnumber`, `serialnumber`, `catchsampleid` and `specimenid`.
+  The old key used `catchpartnumber` instead of `catchsampleid` and left out the mission, so
+  it pooled fish of different species or missions that shared a specimen number. Rebuild the
+  database (`compileDatabase()`) to correct existing tables.
+
 # BioticExplorerServer 0.8.14
 
 *2026-11-20*

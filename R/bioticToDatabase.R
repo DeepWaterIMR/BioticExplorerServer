@@ -55,7 +55,11 @@ bioticToDatabase <- function(file, removeEmpty = FALSE, convertColumns = FALSE, 
   msn <- merge(msn, cruiseSeries[,!names(cruiseSeries) %in% c("name"), with = FALSE], by = c("startyear", "platformname", "cruise"), all.x = TRUE, sort = FALSE)
   ints <- intersect(names(dt$mission), names(dt$fishstation))
   msn[, cruiseseriescode := as.character(cruiseseriescode)]
-  msn <- msn[, cruiseseriescode := paste(cruiseseriescode, collapse =","), by = ints]
+  # Missions in no cruise series get NA, not the string "NA" that paste() makes of NA
+  msn <- msn[, cruiseseriescode := {
+    codes <- unique(cruiseseriescode[!is.na(cruiseseriescode)])
+    if (length(codes) == 0) NA_character_ else paste(codes, collapse = ",")
+  }, by = ints]
   msn <- msn[!duplicated(msn[, ..ints]),]
   
   ### Convert dates
@@ -163,7 +167,10 @@ bioticToDatabase <- function(file, removeEmpty = FALSE, convertColumns = FALSE, 
 
   if (nrow(age) > 0) {
     agedat <- merge(inddat, age, by = intersect(names(inddat), names(age)), all.y = TRUE)
-    agedat[, numberofreads := length(age), .(startyear, platform, serialnumber, catchpartnumber, specimenid)]
+    # One fish is identified by the full native key down to specimenid; startyear, platform and
+    # serialnumber alone can join fish from different missions or catch samples.
+    agedat[, numberofreads := .N, by = .(missiontype, startyear, platform, missionnumber,
+                                         serialnumber, catchsampleid, specimenid)]
   } else {
     agedat <- inddat[0, ]
   }
