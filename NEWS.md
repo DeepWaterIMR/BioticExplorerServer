@@ -1,3 +1,9 @@
+# BioticExplorerServer 0.9.0
+
+*2026-11-30*
+
+- Minor release collecting the 0.8.15 fixes (missing cruise-series codes stored as `NULL`, the `numberofreads` key) and the 0.8.16 version-hook update. Databases built before 0.8.15 should be rebuilt to pick up both fixes.
+
 # BioticExplorerServer 0.8.15
 
 *2026-11-28*
